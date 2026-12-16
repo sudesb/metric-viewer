@@ -1878,10 +1878,6 @@ html[data-theme="light"] .btn-primary:hover { background: #b45309; }
             <span class="instructions-tab-dot"></span>NP Formalism
           </button>
           <button class="instructions-tab" type="button" role="tab" aria-selected="false"
-                  data-ins-tab="tetrad" onclick="setInstructionsTab('tetrad')">
-            <span class="instructions-tab-dot"></span>Tetrad Choice
-          </button>
-          <button class="instructions-tab" type="button" role="tab" aria-selected="false"
                   data-ins-tab="sagemath" onclick="setInstructionsTab('sagemath')">
             <span class="instructions-tab-dot"></span>Using SageMath and SageNP
           </button>
@@ -1917,7 +1913,7 @@ html[data-theme="light"] .btn-primary:hover { background: #b45309; }
               <ul>
                 <li>
                   <strong>Search and filter</strong> across the full catalog by Weyl type, symmetry group,
-                  matter source, and metric form;
+                  matter source, metric form, and decomposition;
                 </li>
                 <li>
                   <strong>Query NP scalar patterns</strong> — for instance, imposing
@@ -1947,7 +1943,7 @@ html[data-theme="light"] .btn-primary:hover { background: #b45309; }
               <ul>
                 <li>
                   <strong>Database</strong> — the main search interface. Use the left sidebar to narrow results
-                  by Weyl type, symmetry group, matter source, or metric form. For finer control, the
+                  by Weyl type, symmetry group, matter source, metric form, or decomposition. For finer control, the
                   <em>Attribute Filters</em> let you specify exact vanishing/non-vanishing patterns for Weyl
                   scalars, Ricci components, and spin coefficients. Click any row to open the full detail view
                   for that metric, which shows the rendered line element, all NP quantities, and links to the
@@ -1957,7 +1953,6 @@ html[data-theme="light"] .btn-primary:hover { background: #b45309; }
                   <strong>Instructions</strong> — the section you are reading now. It contains background
                   material organized into tabs:
                   <em>NP Formalism</em> for a self-contained introduction to the Newman–Penrose framework,
-                  <em>Tetrad Choice</em> for the conventions used throughout the database,
                   <em>Using SageMath and SageNP</em> for the computational workflow and code examples, and
                   <em>Papers</em> for publications produced within this project.
                 </li>
@@ -2093,16 +2088,6 @@ html[data-theme="light"] .btn-primary:hover { background: #b45309; }
                 <li>The formalism interfaces cleanly with spinor calculus and twistor theory.</li>
               </ul>
             </div>
-          </div>
-
-          <!-- TETRAD CHOICE -->
-          <div class="instructions-panel" id="ins-panel-tetrad" role="tabpanel" aria-labelledby="ins-tab-tetrad">
-            <div class="panel-eyebrow">Conventions</div>
-            <h2 class="panel-title">Tetrad Choice</h2>
-            <p class="panel-lead">
-              This section describes the tetrad conventions that guide metric entry in the database.
-            </p>
-
           </div>
 
           <!-- SAGEMATH -->
@@ -2550,7 +2535,8 @@ const filters = {
   weyl: [],
   symmetry: [],
   source: [],
-  diagonal: []
+  diagonal: [],
+  decomposition: []
 };
 
 const attrFilters = {
@@ -2577,6 +2563,14 @@ function normalizeWeyl(val) {
 
 const SOURCE_TYPES = ['Vacuum', 'Einstein-Maxwell', 'Perfect Fluid', 'Dust', 'Radiation', 'Anisotropic Fluid', 'Anisotropic Matter', 'Cosmological Constant (Λ)'];
 const DIAGONAL_TYPES = ['Diagonal', 'Non-diagonal'];
+const DECOMPOSITION_TYPES = ['2+2', '3+1', 'Others'];
+
+function normalizeDecomposition(val) {
+  if (!val) return [''];
+  const s = val.trim().replace(/\s+/g, '');
+  if (/^others?$/i.test(s)) return ['Others'];
+  return [s];
+}
 
 function normalizeSource(val) {
   if (!val) return [''];
@@ -2622,7 +2616,8 @@ const FILTER_CATEGORIES = [
   { key: 'weyl',     title: 'Weyl Type',    encodedField: 'Weyl (Label Encoded)',              rawField: 'Weyl', fixedOptions: WEYL_TYPES, normalize: normalizeWeyl },
   { key: 'symmetry', title: 'Symmetry',     encodedField: 'Symmetry (Label Encoded)',          rawField: 'Symmetry', fixedOptions: SYMMETRY_TYPES, normalize: normalizeSymmetry },
   { key: 'source',   title: 'Source (T_μν)', encodedField: 'Source (T_μν) (Label Encoded)',  rawField: 'Source (T_μν)', fixedOptions: SOURCE_TYPES, normalize: normalizeSource },
-  { key: 'diagonal', title: 'Metric Form', encodedField: null, rawField: 'Metric Diagonal Type', fixedOptions: DIAGONAL_TYPES }
+  { key: 'diagonal', title: 'Metric Form', encodedField: null, rawField: 'Metric Diagonal Type', fixedOptions: DIAGONAL_TYPES },
+  { key: 'decomposition', title: 'Decomposition', encodedField: null, rawField: 'Decompositions', fixedOptions: DECOMPOSITION_TYPES, normalize: normalizeDecomposition }
 ];
 
 
@@ -3912,7 +3907,7 @@ async function copyTexBlock(kind, btn) {
    Filter changes use history.replaceState (no history spam); opening a metric
    uses pushState so the browser Back button closes it.                      */
 
-const URL_KEYS = { weyl: 'weyl', symmetry: 'sym', source: 'src', diagonal: 'form' };
+const URL_KEYS = { weyl: 'weyl', symmetry: 'sym', source: 'src', diagonal: 'form', decomposition: 'dec' };
 const ALL_ATTR_FIELDS = [...WEYL_FIELDS, ...RICCI_FIELDS, 'Lambda', ...SPIN_FIELDS];
 let urlReady = false;       // no URL writes until the initial state has been restored
 let restoringURL = false;   // suppress writes while applying a URL
