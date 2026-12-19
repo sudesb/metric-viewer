@@ -2681,7 +2681,10 @@ function prepareRows(rows) {
       delete m['Source (T_munu) (Label Encoded)'];
     }
     Object.keys(m).forEach(k => { m[k] = String(m[k]); });
-    m['Metric Diagonal Type'] = inferMetricDiagonalType(TEX_METRICS[index]);
+    // Metric_Form column in the xlsx is authoritative; the TeX guess is only a fallback for blank cells.
+    const form = (m['Metric_Form'] || '').trim();
+    delete m['Metric_Form'];
+    m['Metric Diagonal Type'] = DIAGONAL_TYPES.includes(form) ? form : inferMetricDiagonalType(TEX_METRICS[index]);
   });
   allMetrics = rows.filter(m => m['Equation Number'] || m['Equation Name']);
   document.getElementById('stat-metrics').textContent = allMetrics.length;
